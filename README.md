@@ -30,17 +30,48 @@ On simulation, the paper says (3.5): "Before any inference on real data, we ran 
 ## Finding
 ```python
 import numpy as np
+
 np.random.seed(42)                       # once, for the whole sheet
-for path, content, mean, w in GROUPS:    # Active A-D, Semi A-D, Pure A-D (the sheet's row order)
-    cdi   = np.random.normal(mean, 0.06, n)            # n = rows in the group (14, 18, 18, 15, ...)
-    share = np.random.dirichlet(50 * np.array(w), n)   # one row of three shares per item
-    EB, TC, SS = cdi * share[:, 0], cdi * share[:, 1], cdi * share[:, 2]   # CDI = EB + TC + SS
+
+SD = 0.06                                # SD of the CDI normal in every group
+CONC = 50                                # Dirichlet concentration: alpha = 50 * weights
+
+# (path, content, rows n, mean of CDI, Dirichlet weights for the (EB, TC, SS) split)
+GROUPS = [
+    ('Active_Search',       'A', 14, 0.12, (0.35, 0.35, 0.30)),
+    ('Active_Search',       'B', 18, 0.18, (0.33, 0.35, 0.32)),
+    ('Active_Search',       'C', 18, 0.24, (0.32, 0.33, 0.35)),
+    ('Active_Search',       'D', 15, 0.34, (0.25, 0.30, 0.45)),
+    ('Semi_Recommendation', 'A', 18, 0.35, (0.30, 0.35, 0.35)),
+    ('Semi_Recommendation', 'B', 19, 0.46, (0.28, 0.32, 0.40)),
+    ('Semi_Recommendation', 'C', 15, 0.49, (0.27, 0.33, 0.40)),
+    ('Semi_Recommendation', 'D', 18, 0.55, (0.22, 0.28, 0.50)),
+    ('Pure_Recommendation', 'A', 16, 0.41, (0.28, 0.35, 0.37)),
+    ('Pure_Recommendation', 'B', 18, 0.52, (0.25, 0.33, 0.42)),
+    ('Pure_Recommendation', 'C', 18, 0.61, (0.22, 0.30, 0.48)),
+    ('Pure_Recommendation', 'D', 13, 0.78, (0.18, 0.22, 0.60)),
+]
+
+path, content, CDI, EB, TC, SS = [], [], [], [], [], []
+for p, c, n, mean, w in GROUPS:          # Active A-D, Semi A-D, Pure A-D (the sheet's row order)
+    cdi = np.random.normal(mean, SD, n)                    # column CDI
+    share = np.random.dirichlet(CONC * np.array(w), n)     # one row of three shares per item
+    path += [p] * n
+    content += [c] * n
+    CDI += cdi.tolist()                                    # column CDI
+    EB += (cdi * share[:, 0]).tolist()                     # column EB
+    TC += (cdi * share[:, 1]).tolist()                     # column TC
+    SS += (cdi * share[:, 2]).tolist()                     # column SS; CDI = EB + TC + SS
+
+print('id,path,content,CDI,EB,TC,SS')
+for i in range(len(CDI)):
+    print(f'{i + 1},{path[i]},{content[i]},{CDI[i]!r},{EB[i]!r},{TC[i]!r},{SS[i]!r}')
 ```
-`GROUPS` (means and weights `w`) is listed in `replay.py`.
+`GROUPS` above lists each group's row count, CDI mean and Dirichlet weights, the same constants as `replay.py`.
 
 - **CDI**: normal, SD 0.06 in every group; means 0.12, 0.18, 0.24, 0.34 (Active A–D), 0.35, 0.46, 0.49, 0.55 (Semi A–D), 0.41, 0.52, 0.61, 0.78 (Pure A–D).
 - **EB, TC, SS**: the Dirichlet concentration is 50; the weights run from (0.35, 0.35, 0.30) in Active A to (0.18, 0.22, 0.60) in Pure D (SS gets the larger share in the later groups).
-- **Stream**: one stream, never reseeded. Each group's `normal` call starts exactly where the previous group's `dirichlet` call ended. The group sizes (14, 18, 18, …) are inputs of the program; the repo does not explain where they come from.
+- **Stream**: one stream, never reseeded. Each group's `normal` call starts exactly where the previous group's `dirichlet` call ended. The group sizes (14, 18, 18, 15, 18, 19, 15, 18, 16, 18, 18, 13) are inputs of the program; the repo does not explain where they come from.
 - **Derived**: EB, TC, SS are products of the unrounded CDI and the share. The sheet's cells equal the generated doubles written as their shortest representation and cut (not rounded) after 16 decimals, trailing zeros dropped (`replay.py`, `printed`). Largest difference between published and generated: 9.7e-17.
 - The paper does not say that the values were simulated.
 
