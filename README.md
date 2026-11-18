@@ -10,6 +10,10 @@
 Zhuowei Li, Congqian Zhu. "Auditing cognitive drift in AI-driven recommendation: a responsible AI methods protocol with a health case demonstration". *Frontiers in Neuroscience* 19 (2025), article 1697053.
 DOI: [10.3389/fnins.2025.1697053](https://doi.org/10.3389/fnins.2025.1697053). Europe PMC: [PMC12722931](https://europepmc.org/article/PMC/PMC12722931).
 
+## Important
+
+Findings discussed in this README file are presented for informational purposes only. Nothing shown or expressed is intended to be an accusation of misconduct against any party, nor should be used in place of an independent investigation by responsible authorities. We believe the material included here is accurate; however, this material has not been independently verified, audited, or tested. We cannot and do not guarantee that it is error-free. Everything here is based on publicly available information, which may be incomplete or in error. Additional information, such as raw data or clarification by the authors, could affect the information presented and any concerns expressed. So far as we know, none of the authors involved in the production of this material have any financial conflicts of interest with the research or researchers discussed.
+
 ## Table or Dataset
 The supplementary file `Data_Sheet_1.csv` (copied here as the repo's CSV; columns `id, path, content, CDI, EB, TC, SS`) has 200 rows: three exposure paths (Active_Search 65 rows, Semi_Recommendation 70, Pure_Recommendation 65) × four content groups A–D (12–19 rows each).
 
@@ -169,7 +173,3 @@ cd rngdetect_replay_kit && python replay.py
 ```
 
 **Funding stated** (Funding). "The author(s) declare that no financial support was received for the research and/or publication of this article."
-
-## Important
-
-Findings discussed in this README file are presented for informational purposes only. Nothing shown or expressed is intended to be an accusation of misconduct against any party, nor should be used in place of an independent investigation by responsible authorities. We believe the material included here is accurate; however, this material has not been independently verified, audited, or tested. We cannot and do not guarantee that it is error-free. Everything here is based on publicly available information, which may be incomplete or in error. Additional information, such as raw data or clarification by the authors, could affect the information presented and any concerns expressed. So far as we know, none of the authors involved in the production of this material have any financial conflicts of interest with the research or researchers discussed.
